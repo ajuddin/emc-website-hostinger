@@ -1339,6 +1339,9 @@ function emc_prayer_timetable_admin_page() {
 		</form>
 
 		<?php
+		if ( function_exists( 'emc_prayer_render_masjidbox_export' ) ) {
+			emc_prayer_render_masjidbox_export();
+		}
 		if ( function_exists( 'emc_prayer_render_month_editor' ) ) {
 			$edit_month = isset( $_GET['edit_month'] ) ? max( 1, min( 12, absint( $_GET['edit_month'] ) ) ) : (int) current_time( 'n' );
 			$edit_year  = isset( $_GET['edit_year'] ) ? absint( $_GET['edit_year'] ) : (int) current_time( 'Y' );

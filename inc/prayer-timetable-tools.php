@@ -48,13 +48,36 @@ add_action( 'switch_theme', 'emc_prayer_unschedule_extend' );
  * entry is flagged 'carried_over' so the admin screen can surface it until
  * a real import or manual edit confirms it.
  *
- * Writes in place to the currently active file; this is routine
- * maintenance, not a tracked import, so it does not disturb the "undo last
- * import" chain.
+ * When a real import is already active, writes in place as routine
+ * maintenance (does not disturb the "undo last import" chain). When only
+ * the theme's bundled fallback timetable is active (no import has ever been
+ * made), the extended data is promoted into a real managed import instead —
+ * otherwise there is nowhere safe to persist the generated dates, since the
+ * bundled file lives in the theme's own source tree, not in the uploads
+ * directory this feature manages.
  *
  * @return array{added:int,through:string}|null Null when nothing needed extending.
  */
 function emc_prayer_extend_timetable() {
+	static $running = false;
+	if ( $running ) {
+		return null; // Guard against the save hook below re-entering this function.
+	}
+	$running = true;
+
+	$result = emc_prayer_extend_timetable_run();
+
+	$running = false;
+	return $result;
+}
+
+/**
+ * Implementation of emc_prayer_extend_timetable(), separated so the
+ * re-entrancy guard above wraps every return path in one place.
+ *
+ * @return array{added:int,through:string}|null
+ */
+function emc_prayer_extend_timetable_run() {
 	$data = emc_prayer_load_active_data();
 	if ( ! $data ) {
 		return null; // Nothing imported yet; nothing to extend from.
@@ -116,7 +139,18 @@ function emc_prayer_extend_timetable() {
 		}
 	);
 
-	emc_prayer_write_active_file( $data );
+	$import          = get_option( 'emc_prayer_timetable_import', array() );
+	$has_real_import = is_array( $import ) && ! empty( $import['file'] ) && file_exists( $import['file'] );
+
+	if ( $has_real_import ) {
+		emc_prayer_write_active_file( $data );
+	} else {
+		// Only the bundled theme timetable was active. Promote it to a real
+		// managed import so there is a file in uploads/ to keep extending,
+		// and so the admin screen, manual editor and Masjidbox export all
+		// operate on one consistent source from here on.
+		emc_save_prayer_timetable_data( $data, __( 'Bundled theme timetable (auto-extended)', 'emc-theme' ), array( 'mode' => 'extend' ) );
+	}
 
 	return array(
 		'added'   => $added,
@@ -343,3 +377,122 @@ function emc_handle_prayer_timetable_manual_edit() {
 	exit;
 }
 add_action( 'admin_post_emc_prayer_timetable_manual_edit', 'emc_handle_prayer_timetable_manual_edit' );
+
+/**
+ * Masjidbox's own CSV column layout, keyed by the type of file it expects.
+ *
+ * Masjidbox imports Athan and Iqamah as two separate files, each
+ * semicolon-delimited with a trailing semicolon on every line (including
+ * the header) and no Jumu'ah column in either — Masjidbox handles Friday
+ * prayer separately from the daily timetable. Matches the templates
+ * Masjidbox itself exports, field for field.
+ *
+ * @return array<string,string[]>
+ */
+function emc_prayer_masjidbox_columns() {
+	return array(
+		'athan'  => array( 'fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha' ),
+		'iqamah' => array( 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha' ),
+	);
+}
+
+/**
+ * Every calendar year currently present in the active timetable.
+ *
+ * @return int[] Ascending.
+ */
+function emc_prayer_available_years() {
+	$years = array();
+	foreach ( emc_prayer_load_active_data() as $entry ) {
+		$years[ (int) substr( $entry['date'], -4 ) ] = true;
+	}
+	ksort( $years, SORT_NUMERIC );
+	return array_keys( $years );
+}
+
+/**
+ * Render the "Export for Masjidbox" section of the Prayer Timetable screen.
+ */
+function emc_prayer_render_masjidbox_export() {
+	$years = emc_prayer_available_years();
+	if ( ! $years ) {
+		return;
+	}
+	$default_year = (int) current_time( 'Y' );
+	if ( ! in_array( $default_year, $years, true ) ) {
+		$default_year = end( $years );
+	}
+	?>
+	<h2 style="margin-top:28px;"><?php esc_html_e( 'Export for Masjidbox', 'emc-theme' ); ?></h2>
+	<p class="description"><?php esc_html_e( 'Download one calendar year in the two-file format Masjidbox itself uses, to upload into the Masjidbox app so its prayer times match the website.', 'emc-theme' ); ?></p>
+	<form method="get" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+		<?php wp_nonce_field( 'emc_prayer_masjidbox_export' ); ?>
+		<input type="hidden" name="action" value="emc_prayer_masjidbox_export">
+		<label for="emc-masjidbox-year"><?php esc_html_e( 'Year', 'emc-theme' ); ?></label>
+		<select id="emc-masjidbox-year" name="year">
+			<?php foreach ( $years as $year ) : ?>
+				<option value="<?php echo esc_attr( $year ); ?>" <?php selected( $default_year, $year ); ?>><?php echo esc_html( $year ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<button type="submit" name="format" value="athan" class="button"><?php esc_html_e( 'Download Athan CSV', 'emc-theme' ); ?></button>
+		<button type="submit" name="format" value="iqamah" class="button"><?php esc_html_e( 'Download Iqamah CSV', 'emc-theme' ); ?></button>
+	</form>
+	<?php
+}
+
+/**
+ * Stream one Masjidbox-format CSV (Athan or Iqamah) for the requested year.
+ */
+function emc_handle_prayer_masjidbox_export() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You do not have permission to download prayer times.', 'emc-theme' ), 403 );
+	}
+	check_admin_referer( 'emc_prayer_masjidbox_export' );
+
+	$format  = isset( $_GET['format'] ) ? sanitize_key( wp_unslash( $_GET['format'] ) ) : '';
+	$columns = emc_prayer_masjidbox_columns();
+	if ( ! isset( $columns[ $format ] ) ) {
+		wp_die( esc_html__( 'Invalid export format.', 'emc-theme' ) );
+	}
+	$year = isset( $_GET['year'] ) ? absint( $_GET['year'] ) : 0;
+	if ( $year < 2020 || $year > 2100 ) {
+		wp_die( esc_html__( 'Invalid year.', 'emc-theme' ) );
+	}
+
+	$by_date = array();
+	foreach ( emc_prayer_load_active_data() as $entry ) {
+		$by_date[ $entry['date'] ] = $entry;
+	}
+
+	nocache_headers();
+	header( 'Content-Type: text/csv; charset=UTF-8' );
+	header( 'Content-Disposition: attachment; filename="masjidbox-timetable-' . $format . '-' . $year . '.csv"' );
+	header( 'X-Content-Type-Options: nosniff' );
+
+	$fields = $columns[ $format ];
+	$output = fopen( 'php://output', 'w' );
+
+	// Written as raw semicolon-joined lines, not fputcsv(), to match
+	// Masjidbox's own template byte for byte: a trailing semicolon after
+	// the last column on every line, including the header. Every value
+	// here is a plain date or HH:MM time, so no escaping is needed.
+	fwrite( $output, 'date;' . implode( ';', $fields ) . ";\n" );
+
+	$days_in_year = (int) gmdate( 'z', mktime( 0, 0, 0, 12, 31, $year ) ) + 1;
+	for ( $day_of_year = 0; $day_of_year < $days_in_year; $day_of_year++ ) {
+		$timestamp = mktime( 0, 0, 0, 1, 1 + $day_of_year, $year );
+		$date_key  = gmdate( 'd/m/Y', $timestamp );
+		$entry     = $by_date[ $date_key ] ?? null;
+
+		$section = 'athan' === $format ? 'adhan' : 'iqamah';
+		$row     = array( $date_key );
+		foreach ( $fields as $field ) {
+			$row[] = $entry[ $section ][ $field ] ?? '';
+		}
+		fwrite( $output, implode( ';', $row ) . ";\n" );
+	}
+
+	fclose( $output );
+	exit;
+}
+add_action( 'admin_post_emc_prayer_masjidbox_export', 'emc_handle_prayer_masjidbox_export' );
