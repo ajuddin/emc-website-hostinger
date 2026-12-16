@@ -126,6 +126,32 @@ add_filter( 'template_include', function ( $template ) {
 
 
 /* ==========================================================================
+   2c. Legacy URL Redirects
+   ========================================================================== */
+/**
+ * 301 redirect retired URLs to their replacement.
+ *
+ * Add an old => new pair (old path without leading/trailing slash) whenever
+ * a page or event is retired, so any already-shared links keep working.
+ */
+function emc_legacy_url_redirects() {
+    global $wp;
+
+    $legacy_redirects = array(
+        'events/emc-madrasa' => '/madrasa-registration/',
+    );
+
+    $current_path = trim( $wp->request, '/' );
+
+    if ( isset( $legacy_redirects[ $current_path ] ) ) {
+        wp_safe_redirect( home_url( $legacy_redirects[ $current_path ] ), 301 );
+        exit;
+    }
+}
+add_action( 'template_redirect', 'emc_legacy_url_redirects' );
+
+
+/* ==========================================================================
    3. Enqueue Styles & Scripts
    ========================================================================== */
 if ( ! function_exists( 'emc_enqueue_assets' ) ) :
