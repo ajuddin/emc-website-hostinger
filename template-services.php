@@ -23,18 +23,6 @@ $service_fallbacks = array(
         'excerpt' => __( 'Weekend Madrasah, Quran lessons, and Islamic studies for children and adults of all levels.', 'emc-theme' ),
     ),
     array(
-        'icon'    => 'fas fa-ring',
-        'slug'    => 'nikah-marriage',
-        'title'   => __( 'Nikah Marriage', 'emc-theme' ),
-        'excerpt' => __( 'Islamic marriage ceremonies conducted with care, dignity, and pre-marriage guidance.', 'emc-theme' ),
-    ),
-    array(
-        'icon'    => 'fas fa-praying-hands',
-        'slug'    => 'janaza-services',
-        'title'   => __( 'Janaza Services', 'emc-theme' ),
-        'excerpt' => __( 'Compassionate support for funeral prayer, family guidance, and burial coordination.', 'emc-theme' ),
-    ),
-    array(
         'icon'    => 'fas fa-user-tie',
         'slug'    => 'meet-an-imam',
         'title'   => __( 'Meet an Imam', 'emc-theme' ),
