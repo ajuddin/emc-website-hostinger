@@ -28,6 +28,15 @@
 .madrasa-reg-error > i { color:#d63638;font-size:2.2rem; }
 .madrasa-reg-error p { max-width:480px;margin:1rem auto 1.3rem;color:var(--text-muted);line-height:1.7; }
 
+/* Flagged by madrasa-registration.js on the native 'invalid' event, since
+   the embedded IBEAMS form ships no error styling of its own. */
+.madrasa-reg-embed .madrasa-reg-invalid { border-color:#d63638 !important;background-color:#fff5f5 !important; }
+
+.madrasa-reg-success { padding:3rem 1rem;text-align:center; }
+.madrasa-reg-success > i { color:var(--primary-green);font-size:2.8rem; }
+.madrasa-reg-success h2 { margin:1rem 0 .6rem;color:var(--deep-blue); }
+.madrasa-reg-success p { max-width:480px;margin:0 auto;color:var(--text-muted);line-height:1.7; }
+
 .madrasa-reg-info { position:sticky;top:130px;display:flex;flex-direction:column;gap:1rem; }
 .madrasa-reg-info-card,.madrasa-reg-info-note { padding:1.7rem; }
 .madrasa-reg-info-card > i { color:var(--primary-green);font-size:1.8rem; }
