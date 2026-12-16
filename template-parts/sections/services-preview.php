@@ -52,20 +52,6 @@ $static_services = array(
         'delay' => '0s',
     ),
     array(
-        'icon'  => 'fas fa-ring',
-        'slug'  => 'nikah-marriage',
-        'title' => __( 'Nikah (Marriage)', 'emc-theme' ),
-        'desc'  => __( 'Islamic marriage ceremonies conducted by our Imam with pre-marriage guidance and support.', 'emc-theme' ),
-        'delay' => '.1s',
-    ),
-    array(
-        'icon'  => 'fas fa-praying-hands',
-        'slug'  => 'janaza-services',
-        'title' => __( 'Janaza Services', 'emc-theme' ),
-        'desc'  => __( 'Compassionate funeral prayer, ghusl, and burial coordination services available 24/7.', 'emc-theme' ),
-        'delay' => '.2s',
-    ),
-    array(
         'icon'  => 'fas fa-user-tie',
         'slug'  => 'meet-an-imam',
         'title' => __( 'Meet an Imam', 'emc-theme' ),
