@@ -264,6 +264,8 @@ if ( ! function_exists( 'emc_enqueue_page_assets' ) ) :
             $slug = 'job-application';
         } elseif ( is_page_template( 'page-volunteer-registration.php' ) ) {
             $slug = 'volunteer';
+        } elseif ( is_page_template( 'page-madrasa-registration.php' ) ) {
+            $slug = 'madrasa-registration';
         } elseif ( is_page_template( 'template-membership.php' ) ) {
             $slug = 'membership';
         } else {
@@ -286,6 +288,7 @@ if ( ! function_exists( 'emc_enqueue_page_assets' ) ) :
             'gift-aid'      => array( 'css' => 'gift-aid.css',     'js' => 'gift-aid.js' ),
             'volunteer'       => array( 'css' => 'volunteer.css', 'js' => 'volunteer.js' ),
             'job-application' => array( 'css' => 'volunteer.css', 'js' => 'volunteer.js' ),
+            'madrasa-registration' => array( 'css' => 'madrasa-registration.css', 'js' => 'madrasa-registration.js' ),
             'membership'      => array( 'css' => 'membership.css', 'js' => 'membership.js' ),
         );
 
