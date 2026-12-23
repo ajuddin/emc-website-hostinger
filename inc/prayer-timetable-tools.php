@@ -83,7 +83,7 @@ function emc_prayer_extend_timetable_run() {
 		return null; // Nothing imported yet; nothing to extend from.
 	}
 
-	$timezone = wp_timezone();
+	$timezone = emc_site_timezone();
 	$index    = array();
 	$latest   = null;
 	foreach ( $data as $entry ) {

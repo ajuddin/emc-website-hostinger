@@ -319,11 +319,26 @@ document.addEventListener('DOMContentLoaded', () => {
             return `${h12}:${String(mm).padStart(2,'0')} ${ampm}`;
         }
 
+        // Clock time at the centre (Europe/London), whatever the visitor's
+        // device timezone is, so the countdown always matches the masjid.
+        const SITE_TIME_ZONE = emcData.timezone || 'Europe/London';
+        function siteNow() {
+            const d = new Date();
+            try {
+                const parts = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: SITE_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+                }).formatToParts(d);
+                const get = type => parseInt((parts.find(p => p.type === type) || {}).value, 10);
+                return { year: get('year'), month: get('month'), day: get('day'), hour: get('hour'), minute: get('minute'), second: get('second') };
+            } catch (_) {
+                return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() };
+            }
+        }
+
         // Build today's key "DD/MM/YYYY"
-        const _now = new Date();
-        const _dd  = String(_now.getDate()).padStart(2,'0');
-        const _mm  = String(_now.getMonth()+1).padStart(2,'0');
-        const todayKey = `${_dd}/${_mm}/${_now.getFullYear()}`;
+        const _now = siteNow();
+        const todayKey = `${String(_now.day).padStart(2,'0')}/${String(_now.month).padStart(2,'0')}/${_now.year}`;
 
         fetch(dataUrl)
             .then(r => r.json())
@@ -373,9 +388,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     .filter(p => p.mins !== null);
 
                 function updateHeroCountdown() {
-                    const t       = new Date();
-                    const nowMins = t.getHours()*60 + t.getMinutes();
-                    const nowSecs = t.getSeconds();
+                    const t       = siteNow();
+                    const nowMins = t.hour*60 + t.minute;
+                    const nowSecs = t.second;
 
                     let next = prayerMins.find(p => p.mins > nowMins) || prayerMins[0];
 

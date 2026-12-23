@@ -23,7 +23,7 @@ function emc_site_setting( $key, $default = '' ) {
  * server-side payment checks can never disagree about the window length.
  */
 function emc_ramadan_giving_schedule() {
-	$timezone       = wp_timezone();
+	$timezone       = emc_site_timezone();
 	$legacy_date    = emc_site_setting( 'emc_ramadan_start_date', '2027-02-08' );
 	$start_value    = emc_site_setting( 'emc_ramadan_start_datetime', $legacy_date . 'T00:00' );
 	$start_datetime = DateTimeImmutable::createFromFormat( '!Y-m-d\TH:i', $start_value, $timezone );
@@ -52,7 +52,7 @@ function emc_ramadan_giving_schedule() {
 		'start_iso'          => $start_datetime->format( DATE_ATOM ),
 		'end_iso'            => $end_datetime->format( DATE_ATOM ),
 		'payment_start_date' => $payment_start->format( 'Y-m-d' ),
-		'timezone'           => wp_timezone_string() ?: 'UTC',
+		'timezone'           => emc_site_timezone_string(),
 	);
 }
 
@@ -85,7 +85,7 @@ function emc_guard_ramadan_recurring_payment_window() {
 		$message = sprintf(
 			/* translators: %s: configured Ramadan giving opening date and time. */
 			__( 'Ramadan recurring giving opens on %s.', 'emc-theme' ),
-			wp_date( 'j F Y \a\t g:i a', $schedule['start']->getTimestamp(), wp_timezone() )
+			wp_date( 'j F Y \a\t g:i a', $schedule['start']->getTimestamp(), emc_site_timezone() )
 		);
 	} else {
 		$message = __( 'This Ramadan recurring giving window has closed.', 'emc-theme' );
@@ -349,7 +349,7 @@ function emc_site_content_admin_page() {
 				<?php endif; ?>
 				<?php if ( ! empty( $field[3] ) ) : ?><p class="description"><?php echo esc_html( $field[3] ); ?></p><?php endif; ?>
 				<?php if ( 'emc_ramadan_start_datetime' === $key ) : $ramadan_schedule = emc_ramadan_giving_schedule(); ?>
-					<p class="description"><strong>Calculated closing:</strong> <?php echo esc_html( wp_date( 'j F Y \a\t g:i a', $ramadan_schedule['end']->getTimestamp(), wp_timezone() ) ); ?> (<?php echo esc_html( $ramadan_schedule['timezone'] ); ?>). <strong>Current status:</strong> <?php echo esc_html( ucfirst( $ramadan_schedule['status'] ) ); ?>.</p>
+					<p class="description"><strong>Calculated closing:</strong> <?php echo esc_html( wp_date( 'j F Y \a\t g:i a', $ramadan_schedule['end']->getTimestamp(), emc_site_timezone() ) ); ?> (<?php echo esc_html( $ramadan_schedule['timezone'] ); ?>). <strong>Current status:</strong> <?php echo esc_html( ucfirst( $ramadan_schedule['status'] ) ); ?>.</p>
 				<?php endif; ?>
 				</td></tr><?php endforeach; ?></table></details>
 			<?php endforeach; ?>
