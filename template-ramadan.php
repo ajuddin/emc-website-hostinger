@@ -34,8 +34,8 @@ if ( ! emc_payment_license_is_active() ) {
 $donate_url = emc_get_donate_url();
 $ramadan_schedule       = emc_ramadan_giving_schedule();
 $ramadan_window_active  = 'active' === $ramadan_schedule['status'];
-$ramadan_start_display  = wp_date( 'j F Y \a\t g:i a', $ramadan_schedule['start']->getTimestamp(), wp_timezone() );
-$ramadan_end_display    = wp_date( 'j F Y \a\t g:i a', $ramadan_schedule['end']->getTimestamp(), wp_timezone() );
+$ramadan_start_display  = wp_date( 'j F Y \a\t g:i a', $ramadan_schedule['start']->getTimestamp(), emc_site_timezone() );
+$ramadan_end_display    = wp_date( 'j F Y \a\t g:i a', $ramadan_schedule['end']->getTimestamp(), emc_site_timezone() );
 $ramadan_amounts        = array_values( array_filter( array_map( 'floatval', explode( ',', emc_site_setting( 'emc_ramadan_amounts', '1,2,3,5,10' ) ) ) ) );
 $ramadan_default_amount = (float) emc_site_setting( 'emc_ramadan_default_amount', 3 );
 $fitrana_rate           = (float) emc_site_setting( 'emc_fitrana_rate', 7 );

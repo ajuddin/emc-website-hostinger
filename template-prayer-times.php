@@ -27,7 +27,7 @@ if ( file_exists( $prayer_js_path ) ) {
         'dataUrl'        => $prayer_data_url,
         'siteName'       => get_bloginfo( 'name' ),
         'location'       => emc_acf( 'prayer_location_city', 'Essex Muslim Centre, Cuton Hall Lane, CM2 6PB' ),
-        'timezone'       => wp_timezone_string() ?: 'UTC',
+        'timezone'       => emc_site_timezone_string(),
         'jumuahOverride' => emc_site_setting( 'emc_header_first_jumuah_override', '' ),
     ) );
 }

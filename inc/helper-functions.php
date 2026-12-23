@@ -933,3 +933,60 @@ body { background-color: <?php echo esc_html( $bg_body ); ?>; color: <?php echo 
     <?php
 }
 add_action( 'wp_head', 'emc_output_customizer_css', 99 );
+
+/**
+ * The site's timezone name for prayer times and other clock-based features.
+ *
+ * WordPress lets the timezone be a fixed offset such as "UTC+1". A fixed
+ * offset never follows the UK clock change, so after the clocks go back
+ * every countdown would run an hour fast (and an hour slow after they go
+ * forward). Only a named zone ("Europe/London") is trusted; anything else
+ * falls back to Europe/London, where the centre is.
+ *
+ * @return string IANA timezone name.
+ */
+function emc_site_timezone_string() {
+    $timezone = function_exists( 'wp_timezone_string' ) ? (string) wp_timezone_string() : '';
+    if ( false === strpos( $timezone, '/' ) ) {
+        $timezone = 'Europe/London';
+    }
+
+    return (string) apply_filters( 'emc_site_timezone', $timezone );
+}
+
+/**
+ * DateTimeZone for emc_site_timezone_string().
+ *
+ * @return DateTimeZone
+ */
+function emc_site_timezone() {
+    try {
+        return new DateTimeZone( emc_site_timezone_string() );
+    } catch ( Exception $e ) {
+        return new DateTimeZone( 'Europe/London' );
+    }
+}
+
+/**
+ * Warn administrators when WordPress is set to a fixed UTC offset.
+ *
+ * The theme already corrects for it, but other plugins (and post dates)
+ * still use the WordPress setting, so it should be fixed at the source.
+ */
+function emc_fixed_offset_timezone_notice() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+    $timezone = (string) wp_timezone_string();
+    if ( false !== strpos( $timezone, '/' ) ) {
+        return;
+    }
+    printf(
+        '<div class="notice notice-warning"><p><strong>%1$s</strong> %2$s <a href="%3$s">%4$s</a></p></div>',
+        esc_html__( 'Prayer times: the WordPress timezone is a fixed offset', 'emc-theme' ) . ' (' . esc_html( $timezone ) . ').',
+        esc_html__( 'Fixed offsets do not change with British Summer Time, so times and countdowns can be an hour out. The theme uses Europe/London for prayer times, but please choose "London" as the timezone.', 'emc-theme' ),
+        esc_url( admin_url( 'options-general.php#timezone_string' ) ),
+        esc_html__( 'Open General Settings', 'emc-theme' )
+    );
+}
+add_action( 'admin_notices', 'emc_fixed_offset_timezone_notice' );

@@ -225,7 +225,7 @@ if ( ! function_exists( 'emc_enqueue_assets' ) ) :
         // Pass the JSON data URL so the top bar JS can fetch it
         wp_localize_script( 'emc-prayer-topbar', 'emcPrayer', array(
             'dataUrl'        => emc_prayer_data_url(),
-            'timezone'       => wp_timezone_string() ?: 'UTC',
+            'timezone'       => emc_site_timezone_string(),
             'jumuahOverride' => emc_site_setting( 'emc_header_first_jumuah_override', '' ),
         ) );
 
@@ -236,6 +236,7 @@ if ( ! function_exists( 'emc_enqueue_assets' ) ) :
             'nonce'   => wp_create_nonce( 'emc_nonce' ),
             'themeUri' => EMC_URI,
             'prayerDataUrl' => emc_prayer_data_url(),
+            'timezone'      => emc_site_timezone_string(),
         ) );
 
         // ── Comments ──────────────────────────────────────────────────────
