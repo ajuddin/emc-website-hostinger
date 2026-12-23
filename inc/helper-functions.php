@@ -494,8 +494,6 @@ function emc_get_header_nav_items() {
     $membership_url = emc_get_membership_url();
     $service_items  = array(
         array( 'slug' => 'islamic-education',   'label' => __( 'Islamic Education', 'emc-theme' ) ),
-        array( 'slug' => 'nikah-marriage',      'label' => __( 'Nikah Marriage', 'emc-theme' ) ),
-        array( 'slug' => 'janaza-services',     'label' => __( 'Janaza Services', 'emc-theme' ) ),
         array( 'slug' => 'meet-an-imam',        'label' => __( 'Meet an Imam', 'emc-theme' ) ),
         array( 'slug' => 'welfare-services',    'label' => __( 'Welfare Services', 'emc-theme' ) ),
         array( 'slug' => 'general-events',      'label' => __( 'General Events', 'emc-theme' ) ),
