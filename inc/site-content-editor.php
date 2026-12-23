@@ -163,9 +163,18 @@ function emc_site_content_fields() {
 			'emc_badr_tier2_total'   => array( 'Tier 2 total tiles', 'number', '213' ),
 			'emc_badr_tier2_desc'    => array( 'Tier 2 description', 'textarea', 'Your name permanently displayed on a co-founder tile.' ),
 		),
+		'Site notice' => array(
+			'emc_site_notice_title'  => array( 'Notice heading', 'text', '', 'Shown in bold at the bottom of every page. Leave heading and message blank for no notice.' ),
+			'emc_site_notice_text'   => array( 'Notice message', 'textarea', '' ),
+			'emc_site_notice_start'  => array( 'Show from (date)', 'date', '', 'Leave blank to show straight away.' ),
+			'emc_site_notice_end'    => array( 'Show until (date, inclusive)', 'date', '', 'The notice disappears automatically after this day. Leave blank to keep it until removed.' ),
+			'emc_site_notice_link'   => array( 'Button link (optional)', 'url', '' ),
+			'emc_site_notice_link_label' => array( 'Button label', 'text', 'Directions' ),
+		),
 		'Prayer header and contact map' => array(
 			'emc_header_first_jumuah_override' => array( 'First Jumu’ah time override (leave blank to use the Prayer Timetable Import)', 'text', '' ),
 			'emc_header_second_jumuah'=> array( 'Second Jumu’ah time', 'text', '14:15' ),
+			'emc_jumuah_exceptions'  => array( 'Special Jumu’ah dates', 'textarea', '', 'One Friday per line: date | 1st time | 2nd time | venue, e.g. 25/12/2026 | 12:30 | 13:10 | Dairy Farm Cottage, Cuton Hall Lane, CM2 6PB. Used for that date only; normal times return automatically.' ),
 			'emc_contact_map_embed'  => array( 'Default map embed URL', 'url', 'https://www.google.com/maps?q=51.745083,0.507917&output=embed' ),
 			'emc_contact_map_link'   => array( 'Open exact location URL', 'url', 'https://maps.app.goo.gl/ctL7XFdazy4xsHAA7' ),
 			'emc_default_vacancy_location' => array( 'Default vacancy location', 'text', 'Essex Muslim Centre, Chelmsford, Essex' ),

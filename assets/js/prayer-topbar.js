@@ -44,6 +44,19 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    /**
+     * Special Jumu'ah arrangement for this week's Friday (today if it is
+     * Friday), from the "Special Jumu'ah dates" setting, or null.
+     */
+    function thisWeeksJumuahException(d) {
+        const exceptions = (typeof emcPrayer !== 'undefined' && emcPrayer.jumuahExceptions) || {};
+        const p = zonedParts(d);
+        const local = new Date(Date.UTC(p.year, p.month - 1, p.day));
+        local.setUTCDate(local.getUTCDate() + ((5 - local.getUTCDay() + 7) % 7));
+        const key = `${String(local.getUTCDate()).padStart(2, '0')}/${String(local.getUTCMonth() + 1).padStart(2, '0')}/${local.getUTCFullYear()}`;
+        return exceptions[key] || null;
+    }
+
     function siteDateKey(d) {
         const parts = zonedParts(d);
         const dd = String(parts.day).padStart(2, '0');
@@ -151,6 +164,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         const jTime = fmt24(adhan.jumuah);
                         jumuahEl.textContent = jTime !== '--:--' ? jTime : '13:15';
+                    }
+
+                    // Special arrangements for this week's Friday win over everything else.
+                    const special = thisWeeksJumuahException(today);
+                    if (special) {
+                        jumuahEl.textContent = special.first;
+                        const extraEl = document.getElementById('ptb-jumuah-extra');
+                        if (extraEl && special.second) extraEl.textContent = `& ${special.second}`;
                     }
                 }
 
