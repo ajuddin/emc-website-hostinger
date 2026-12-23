@@ -249,11 +249,11 @@ if ( ! function_exists( 'emc_enqueue_assets' ) ) :
             true
         );
         // Pass the JSON data URL so the top bar JS can fetch it
-        wp_localize_script( 'emc-prayer-topbar', 'emcPrayer', array(
+        wp_localize_script( 'emc-prayer-topbar', 'emcPrayer', emc_prayer_script_data( array(
             'dataUrl'        => emc_prayer_data_url(),
             'timezone'       => emc_site_timezone_string(),
             'jumuahOverride' => emc_site_setting( 'emc_header_first_jumuah_override', '' ),
-        ) );
+        ) ) );
 
         // ── Localize script data ──────────────────────────────────────────
 
@@ -535,6 +535,7 @@ $emc_includes = array(
     '/inc/helper-functions.php',    // Utility functions
     '/inc/prayer-timetable-import.php', // Admin Masjidbox XLSX timetable importer
     '/inc/prayer-timetable-tools.php', // Automatic forward extension and month-by-month manual editor
+    '/inc/site-notice.php',         // Timed sitewide notice bar and date-specific Jumu'ah arrangements
     '/inc/donation-csv-export.php', // Admin CSV exports for EMC Payments records
     '/inc/form-response-exports.php', // CSV exports for every stored website form response
     '/inc/badr-wall.php',           // Badr Wall tile records, gallery, and payment intake

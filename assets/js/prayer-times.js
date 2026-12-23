@@ -124,6 +124,32 @@ document.addEventListener('DOMContentLoaded', () => {
         : '/wp-content/themes/emc-theme/assets/js/prayer-data.json'; // fallback
 
     initDailyRefresh();
+    initJumuahCard();
+
+    /**
+     * Jumu'ah card: show this week's special arrangement (times and venue)
+     * when the "Special Jumu'ah dates" setting has one for this Friday.
+     */
+    function initJumuahCard() {
+        const exceptions = (typeof emcPrayer !== 'undefined' && emcPrayer.jumuahExceptions) || {};
+        const p = zonedParts(new Date());
+        const friday = new Date(Date.UTC(p.year, p.month - 1, p.day));
+        friday.setUTCDate(friday.getUTCDate() + ((5 - friday.getUTCDay() + 7) % 7));
+        const key = `${String(friday.getUTCDate()).padStart(2, '0')}/${String(friday.getUTCMonth() + 1).padStart(2, '0')}/${friday.getUTCFullYear()}`;
+        const special = exceptions[key];
+        if (!special) return;
+
+        const firstEl   = document.getElementById('pt-jumuah-first');
+        const secondEl  = document.getElementById('pt-jumuah-second');
+        const specialEl = document.getElementById('pt-jumuah-special');
+        if (firstEl) firstEl.textContent = fmtTime(parseTime(special.first));
+        if (secondEl && special.second) secondEl.textContent = fmtTime(parseTime(special.second));
+        if (specialEl) {
+            const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(friday);
+            specialEl.textContent = `${day}${special.location ? ' at ' + special.location : ''}`;
+            specialEl.hidden = false;
+        }
+    }
 
     fetch(dataUrl)
         .then(r => r.json())
@@ -310,6 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const jumuahOverride = (typeof emcPrayer !== 'undefined' && emcPrayer.jumuahOverride)
                 ? emcPrayer.jumuahOverride.trim()
                 : '';
+            const jumuahExceptions = (typeof emcPrayer !== 'undefined' && emcPrayer.jumuahExceptions) || {};
 
             let html = '';
             let hasData = false;
@@ -333,9 +360,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     return v !== null ? fmtTime(v) : '—';
                 };
 
-                // Jumu'ah: show adhan time (Friday only), or the manual override if one is set
+                // Jumu'ah: a special arrangement for this date, else the manual
+                // override, else the timetable's adhan time (Friday only)
+                const special = jumuahExceptions[key];
                 const jumuahCell = isFriday
-                    ? `<td class="jumuah-col">${jumuahOverride || fmt(a, 'jumuah')}</td>`
+                    ? `<td class="jumuah-col">${special ? fmtTime(parseTime(special.first)) + (special.second ? ' &amp; ' + fmtTime(parseTime(special.second)) : '') : (jumuahOverride || fmt(a, 'jumuah'))}</td>`
                     : `<td class="jumuah-col">—</td>`;
 
                 html += `
