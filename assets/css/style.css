@@ -6111,6 +6111,7 @@ img[width][height] {
     padding: 0.75rem 0;
     font-size: var(--step--1);
     line-height: 1.45;
+    transition: bottom 0.4s ease;
 }
 .emc-site-notice[hidden] { display: none; }
 .emc-site-notice-inner {

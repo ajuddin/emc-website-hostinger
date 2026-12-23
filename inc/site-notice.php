@@ -165,11 +165,20 @@ function emc_render_site_notice() {
 		bar.hidden = !show;
 		if (!show) return;
 
-		// Keep page content clear of the fixed bar.
-		function pad() { document.body.style.paddingBottom = bar.offsetHeight + 'px'; }
+		// Keep page content clear of the fixed bar, and sit just above the
+		// cookie banner while a first-time visitor still has it on screen.
+		function pad() {
+			var cookie = document.getElementById('cookie-banner');
+			var lift = cookie && cookie.classList.contains('show') && !cookie.style.transform ? cookie.offsetHeight : 0;
+			if (bar.style.bottom !== lift + 'px') bar.style.bottom = lift + 'px';
+			if (document.body.style.paddingBottom !== bar.offsetHeight + 'px') document.body.style.paddingBottom = bar.offsetHeight + 'px';
+		}
 		pad();
 		window.addEventListener('resize', pad, { passive: true });
 		if ('ResizeObserver' in window) new ResizeObserver(pad).observe(bar);
+		if ('MutationObserver' in window) {
+			new MutationObserver(pad).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+		}
 
 		// Visitors can shrink it to the title for this visit, never remove it.
 		var toggle = bar.querySelector('.emc-site-notice-toggle');
