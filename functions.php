@@ -126,6 +126,32 @@ add_filter( 'template_include', function ( $template ) {
 
 
 /* ==========================================================================
+   2c. Legacy URL Redirects
+   ========================================================================== */
+/**
+ * 301 redirect retired URLs to their replacement.
+ *
+ * Add an old => new pair (old path without leading/trailing slash) whenever
+ * a page or event is retired, so any already-shared links keep working.
+ */
+function emc_legacy_url_redirects() {
+    global $wp;
+
+    $legacy_redirects = array(
+        'events/emc-madrasa' => '/madrasa-registration/',
+    );
+
+    $current_path = trim( $wp->request, '/' );
+
+    if ( isset( $legacy_redirects[ $current_path ] ) ) {
+        wp_safe_redirect( home_url( $legacy_redirects[ $current_path ] ), 301 );
+        exit;
+    }
+}
+add_action( 'template_redirect', 'emc_legacy_url_redirects' );
+
+
+/* ==========================================================================
    3. Enqueue Styles & Scripts
    ========================================================================== */
 if ( ! function_exists( 'emc_enqueue_assets' ) ) :
@@ -265,6 +291,8 @@ if ( ! function_exists( 'emc_enqueue_page_assets' ) ) :
             $slug = 'job-application';
         } elseif ( is_page_template( 'page-volunteer-registration.php' ) ) {
             $slug = 'volunteer';
+        } elseif ( is_page_template( 'page-madrasa-registration.php' ) ) {
+            $slug = 'madrasa-registration';
         } elseif ( is_page_template( 'template-membership.php' ) ) {
             $slug = 'membership';
         } else {
@@ -287,6 +315,7 @@ if ( ! function_exists( 'emc_enqueue_page_assets' ) ) :
             'gift-aid'      => array( 'css' => 'gift-aid.css',     'js' => 'gift-aid.js' ),
             'volunteer'       => array( 'css' => 'volunteer.css', 'js' => 'volunteer.js' ),
             'job-application' => array( 'css' => 'volunteer.css', 'js' => 'volunteer.js' ),
+            'madrasa-registration' => array( 'css' => 'madrasa-registration.css', 'js' => 'madrasa-registration.js' ),
             'membership'      => array( 'css' => 'membership.css', 'js' => 'membership.js' ),
         );
 

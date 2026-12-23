@@ -338,6 +338,27 @@ function emc_disable_logged_in_page_cache() {
 }
 add_action( 'send_headers', 'emc_disable_logged_in_page_cache', 99 );
 
+/**
+ * Never page-cache the Madrasa Registration page.
+ *
+ * Its form markup is fetched live from IBEAMS on every request; serving a
+ * cached copy could show visitors a stale or broken form. Page template
+ * conditionals aren't reliable until the main query has run, so this runs
+ * on template_redirect rather than send_headers.
+ */
+function emc_disable_madrasa_registration_cache() {
+    if ( is_admin() || ! is_page_template( 'page-madrasa-registration.php' ) ) {
+        return;
+    }
+
+    nocache_headers();
+
+    if ( ! headers_sent() ) {
+        header( 'X-LiteSpeed-Cache-Control: no-cache' );
+    }
+}
+add_action( 'template_redirect', 'emc_disable_madrasa_registration_cache' );
+
 /* ==========================================================================
    12. Critical CSS Inline Hint
        Add a <link rel="preload"> for the main stylesheet so it loads ASAP.
