@@ -536,6 +536,7 @@ $emc_includes = array(
     '/inc/prayer-timetable-import.php', // Admin Masjidbox XLSX timetable importer
     '/inc/prayer-timetable-tools.php', // Automatic forward extension and month-by-month manual editor
     '/inc/site-notice.php',         // Timed sitewide notice bar and date-specific Jumu'ah arrangements
+    '/inc/one-time-posts.php',      // News posts shipped with the theme, published once after deploy
     '/inc/donation-csv-export.php', // Admin CSV exports for EMC Payments records
     '/inc/form-response-exports.php', // CSV exports for every stored website form response
     '/inc/badr-wall.php',           // Badr Wall tile records, gallery, and payment intake
