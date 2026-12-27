@@ -185,3 +185,107 @@ function emc_publish_one_time_posts() {
 	}
 }
 add_action( 'init', 'emc_publish_one_time_posts', 99 );
+
+/**
+ * One-time additions to posts published above (e.g. a photo gallery sent later).
+ * Each runs once; it is skipped if its marker is already in the post.
+ *
+ * @return array[]
+ */
+function emc_one_time_post_updates() {
+	return array(
+		array(
+			'key'       => 'first_jumuah_2026_gallery',
+			'post_key'  => 'first_jumuah_2026',
+			'dir'       => 'first-jumuah-2026',
+			'snippet'   => 'gallery.html',
+			'marker'    => 'emc-event-gallery',
+			'photo'     => 'first-jumuah-2026-2.jpg',
+			'photo_alt' => 'Worshippers standing in rows for Jumu’ah salah at Essex Muslim Centre, 25 December 2026.',
+		),
+	);
+}
+
+/**
+ * Apply each pending post update once.
+ */
+function emc_apply_one_time_post_updates() {
+	if ( wp_installing() || ( defined( 'WP_IMPORTING' ) && WP_IMPORTING ) ) {
+		return;
+	}
+
+	foreach ( emc_one_time_post_updates() as $item ) {
+		$done_key = 'emc_one_time_update_' . $item['key'];
+		if ( get_option( $done_key ) ) {
+			continue;
+		}
+		$post_id = (int) get_option( 'emc_one_time_post_' . $item['post_key'] );
+		$post    = $post_id ? get_post( $post_id ) : null;
+		if ( ! $post ) {
+			continue; // The post is not published yet; try again later.
+		}
+		if ( false !== strpos( $post->post_content, $item['marker'] ) ) {
+			update_option( $done_key, 1, 'no' );
+			continue;
+		}
+
+		$lock_key = $done_key . '_lock';
+		if ( ! add_option( $lock_key, time(), '', 'no' ) ) {
+			if ( time() - (int) get_option( $lock_key ) < 600 ) {
+				continue;
+			}
+			update_option( $lock_key, time(), 'no' );
+		}
+
+		$base    = EMC_DIR . '/assets/content/' . $item['dir'] . '/';
+		$snippet = file_exists( $base . $item['snippet'] ) ? file_get_contents( $base . $item['snippet'] ) : '';
+		$photo   = $snippet ? emc_one_time_import_image( $base . $item['photo'], $item['photo_alt'] ) : 0;
+		if ( ! $photo ) {
+			delete_option( $lock_key );
+			continue;
+		}
+		wp_update_post(
+			array(
+				'ID'          => $photo,
+				'post_parent' => $post_id,
+			)
+		);
+
+		$lead    = get_post_thumbnail_id( $post_id );
+		$snippet = str_replace(
+			array( '{{PHOTO2_URL}}', '{{PHOTO1_URL}}' ),
+			array( esc_url( wp_get_attachment_url( $photo ) ), $lead ? esc_url( wp_get_attachment_url( $lead ) ) : '' ),
+			$snippet
+		);
+		if ( ! $lead ) {
+			// No lead photo to repeat: drop its tile.
+			$snippet = preg_replace( '#\s*<div style="flex: 1 1 300px; max-width: 100%;">\s*<img[^>]*src=""[^>]*>\s*</div>#', '', $snippet );
+		}
+
+		// Put the gallery before the closing banner, as in the Prayer for Rain post.
+		$content = $post->post_content;
+		$pos     = strpos( $content, '<!-- Closing Banner -->' );
+		if ( false === $pos ) {
+			$pos = strrpos( $content, '</article>' );
+		}
+		$content = false === $pos ? $content . $snippet : substr_replace( $content, ltrim( $snippet ) . '  ', $pos, 0 );
+
+		kses_remove_filters();
+		$result = wp_update_post(
+			array(
+				'ID'           => $post_id,
+				'post_content' => $content,
+			),
+			true
+		);
+		kses_init();
+
+		delete_option( $lock_key );
+		if ( is_wp_error( $result ) || ! $result ) {
+			continue;
+		}
+		update_option( $done_key, 1, 'no' );
+		do_action( 'litespeed_purge_all' );
+	}
+}
+add_action( 'init', 'emc_apply_one_time_post_updates', 100 );
