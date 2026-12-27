@@ -3506,7 +3506,8 @@ img[width][height] {
 }
 
 /* News articles set their own image sizes: keep each photo's real shape. */
-.emc-news-article img {
+.emc-news-article img,
+.emc-news-article img:not([width]):not([height]) {
     aspect-ratio: auto;
 }
 
