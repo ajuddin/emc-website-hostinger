@@ -203,6 +203,12 @@ function emc_one_time_post_updates() {
 			'photo'     => 'first-jumuah-2026-2.jpg',
 			'photo_alt' => 'Worshippers standing in rows for Jumu’ah salah at Essex Muslim Centre, 25 December 2026.',
 		),
+		array(
+			'key'      => 'first_jumuah_2026_wording_guaranteed',
+			'post_key' => 'first_jumuah_2026',
+			'marker'   => 'that none of us is guaranteed?',
+			'replace'  => array( 'that none of us is promised?' => 'that none of us is guaranteed?' ),
+		),
 	);
 }
 
@@ -235,6 +241,31 @@ function emc_apply_one_time_post_updates() {
 				continue;
 			}
 			update_option( $lock_key, time(), 'no' );
+		}
+
+		// Wording change: swap text in place.
+		if ( ! empty( $item['replace'] ) ) {
+			$content = str_replace( array_keys( $item['replace'] ), array_values( $item['replace'] ), $post->post_content );
+			if ( $content !== $post->post_content ) {
+				kses_remove_filters();
+				$result = wp_update_post(
+					array(
+						'ID'           => $post_id,
+						'post_content' => $content,
+					),
+					true
+				);
+				kses_init();
+				if ( is_wp_error( $result ) || ! $result ) {
+					delete_option( $lock_key );
+					continue;
+				}
+				do_action( 'litespeed_purge_all' );
+			}
+			// Done either way: if the old text was edited away in WordPress, leave the post alone.
+			update_option( $done_key, 1, 'no' );
+			delete_option( $lock_key );
+			continue;
 		}
 
 		$base    = EMC_DIR . '/assets/content/' . $item['dir'] . '/';
