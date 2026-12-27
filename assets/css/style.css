@@ -3505,6 +3505,11 @@ img[width][height] {
     height: auto; /* Preserve natural aspect ratio */
 }
 
+/* News articles set their own image sizes: keep each photo's real shape. */
+.emc-news-article img {
+    aspect-ratio: auto;
+}
+
 /* ── Font display: Avoid invisible text during font load ─────────────────── */
 /* Already handled by &display=swap in Google Fonts URL,
    but we apply font-display to any @font-face in this file too */
