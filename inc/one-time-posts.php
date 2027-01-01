@@ -307,6 +307,16 @@ function emc_one_time_post_updates() {
 			),
 		),
 		array(
+			'key'      => 'khutbah_2027_01_01_spelling_mahmood_short',
+			'post_key' => 'khutbah_2027_01_01',
+			'marker'   => 'Sheikh Mahmood explained',
+			'replace'  => array(
+				'Sheikh Mahmud invited'   => 'Sheikh Mahmood invited',
+				'Sheikh Mahmud explained' => 'Sheikh Mahmood explained',
+				'Sheikh Mahmud turned'    => 'Sheikh Mahmood turned',
+			),
+		),
+		array(
 			'key'            => 'khutbah_2027_01_01_spelling_mahmood',
 			'post_key'       => 'khutbah_2027_01_01',
 			'marker'         => 'Mahmood Al Madani',
