@@ -289,6 +289,15 @@ function emc_one_time_post_updates() {
 			),
 		),
 		array(
+			'key'           => 'khutbah_2027_01_01_headshot_any_order',
+			'post_key'      => 'khutbah_2027_01_01',
+			'marker'        => '-headshot.jpg',
+			// WordPress re-saved this post with its attributes reordered, so match the speaker image in any order.
+			'replace_regex' => array(
+				'#<img [^>]*alt="Sheikh Mahmud Al Madani"[^>]*>#' => '<img src="/wp-content/themes/emc-theme/assets/content/khutbah-2027-01-01/sheikh-mahmud-al-madani-headshot.jpg" width="96" height="96" alt="Sheikh Mahmud Al Madani">',
+			),
+		),
+		array(
 			'key'           => 'khutbah_2027_01_01_second_headshot',
 			'post_key'      => 'khutbah_2027_01_01_second',
 			'marker'        => '-headshot.jpg',
