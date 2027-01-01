@@ -251,6 +251,12 @@ function emc_one_time_post_updates() {
 			'photo_alt' => 'Worshippers standing in rows for Jumu’ah salah at Essex Muslim Centre, 25 December 2026.',
 		),
 		array(
+			'key'         => 'khutbah_2027_01_01_publish_now',
+			'post_key'    => 'khutbah_2027_01_01',
+			'marker'      => '',
+			'publish_now' => true,
+		),
+		array(
 			'key'      => 'first_jumuah_2026_wording_guaranteed',
 			'post_key' => 'first_jumuah_2026',
 			'marker'   => 'that none of us is guaranteed?',
@@ -276,6 +282,22 @@ function emc_apply_one_time_post_updates() {
 		$post    = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post ) {
 			continue; // The post is not published yet; try again later.
+		}
+		// Publish a scheduled post straight away.
+		if ( ! empty( $item['publish_now'] ) ) {
+			if ( 'future' === $post->post_status ) {
+				wp_update_post(
+					array(
+						'ID'            => $post_id,
+						'post_status'   => 'publish',
+						'post_date'     => current_time( 'mysql' ),
+						'post_date_gmt' => current_time( 'mysql', true ),
+					)
+				);
+				do_action( 'litespeed_purge_all' );
+			}
+			update_option( $done_key, 1, 'no' );
+			continue;
 		}
 		if ( false !== strpos( $post->post_content, $item['marker'] ) ) {
 			update_option( $done_key, 1, 'no' );
