@@ -486,3 +486,93 @@ function emc_apply_one_time_menu_items() {
 	}
 }
 add_action( 'init', 'emc_apply_one_time_menu_items', 98 );
+
+/**
+ * One-time menu moves: put an existing category link under a dropdown in one menu location only.
+ *
+ * @return array[]
+ */
+function emc_one_time_menu_moves() {
+	return array(
+		array(
+			'key'      => 'khutbah_reflections_desktop_dropdown',
+			'category' => 'khutbah-reflections',
+			'location' => 'primary',       // Desktop header. The mobile menu keeps it at the top level.
+			'keep'     => 'mobile',        // Skip if both locations share one menu, so mobile is not changed.
+			'parent'   => 'Others',
+		),
+	);
+}
+
+/**
+ * Apply each pending menu move once.
+ */
+function emc_apply_one_time_menu_moves() {
+	if ( wp_installing() ) {
+		return;
+	}
+	foreach ( emc_one_time_menu_moves() as $move ) {
+		$done_key = 'emc_one_time_menu_move_' . $move['key'];
+		if ( get_option( $done_key ) || ! add_option( $done_key . '_lock', time(), '', 'no' ) ) {
+			continue;
+		}
+
+		$locations = get_nav_menu_locations();
+		$menu_id   = ! empty( $locations[ $move['location'] ] ) ? (int) $locations[ $move['location'] ] : 0;
+		$shared    = $menu_id && ! empty( $locations[ $move['keep'] ] ) && (int) $locations[ $move['keep'] ] === $menu_id;
+		$category  = get_category_by_slug( $move['category'] );
+		if ( ! $menu_id || $shared || ! $category ) {
+			update_option( $done_key, 'skipped', 'no' );
+			delete_option( $done_key . '_lock' );
+			continue;
+		}
+
+		$items  = (array) wp_get_nav_menu_items( $menu_id );
+		$target = null;
+		$parent = null;
+		foreach ( $items as $menu_item ) {
+			if ( 'taxonomy' === $menu_item->type && (int) $menu_item->object_id === (int) $category->term_id ) {
+				$target = $menu_item;
+			}
+			if ( 0 === (int) $menu_item->menu_item_parent && 0 === strcasecmp( trim( $menu_item->title ), $move['parent'] ) ) {
+				$parent = $menu_item;
+			}
+		}
+		if ( ! $target || ! $parent ) {
+			update_option( $done_key, 'skipped', 'no' );
+			delete_option( $done_key . '_lock' );
+			continue;
+		}
+
+		// First item in the dropdown: straight after the parent in menu order.
+		wp_update_nav_menu_item(
+			$menu_id,
+			$target->ID,
+			array(
+				'menu-item-title'     => $target->title,
+				'menu-item-object'    => 'category',
+				'menu-item-object-id' => (int) $category->term_id,
+				'menu-item-type'      => 'taxonomy',
+				'menu-item-status'    => 'publish',
+				'menu-item-parent-id' => (int) $parent->ID,
+				'menu-item-position'  => (int) $parent->menu_order + 1,
+			)
+		);
+		// Everything after the parent moves one place down to make room.
+		foreach ( $items as $menu_item ) {
+			if ( $menu_item->ID !== $target->ID && (int) $menu_item->menu_order > (int) $parent->menu_order ) {
+				wp_update_post(
+					array(
+						'ID'         => $menu_item->ID,
+						'menu_order' => (int) $menu_item->menu_order + 1,
+					)
+				);
+			}
+		}
+
+		update_option( $done_key, 1, 'no' );
+		delete_option( $done_key . '_lock' );
+		do_action( 'litespeed_purge_all' );
+	}
+}
+add_action( 'init', 'emc_apply_one_time_menu_moves', 98 );
