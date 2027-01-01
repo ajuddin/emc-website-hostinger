@@ -6161,3 +6161,87 @@ img[width][height] {
     .emc-site-notice-link { order: 3; }
 }
 @media print { .emc-site-notice { display: none !important; } }
+
+/* ==========================================================================
+   Khutbah Reflections: archive page and the article layout inside each post
+   ========================================================================== */
+.khutbah-hero-actions { margin-top: 1.5rem; display: flex; gap: .75rem; flex-wrap: wrap; }
+
+.khutbah-archive .khutbah-feature {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0;
+    background: var(--white); border: 1px solid var(--border-color); border-radius: 24px;
+    overflow: hidden; box-shadow: 0 18px 50px rgba(12, 31, 46, .08); margin-bottom: 3.5rem;
+}
+.khutbah-feature-media { display: block; background: var(--light-bg); min-height: 100%; }
+.khutbah-feature-media img { width: 100%; height: 100%; min-height: 380px; max-height: 560px; object-fit: cover; object-position: center 25%; display: block; aspect-ratio: auto; }
+.khutbah-feature-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 220px; font-size: 3rem; color: var(--primary-green); background: var(--light-bg); }
+.khutbah-feature-body { padding: clamp(1.75rem, 4vw, 3rem); display: flex; flex-direction: column; justify-content: center; gap: .6rem; }
+.khutbah-label { align-self: flex-start; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary-dark); background: rgba(42, 172, 160, .12); padding: .35rem .8rem; border-radius: 999px; }
+.khutbah-date { font-size: .9rem; font-weight: 600; color: var(--accent-gold); }
+.khutbah-feature-body h2 { font-family: var(--font-heading); font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; margin: .2rem 0; }
+.khutbah-feature-body h2 a, .khutbah-card h3 a { color: var(--deep-blue); text-decoration: none; }
+.khutbah-feature-body h2 a:hover, .khutbah-card h3 a:hover { color: var(--primary-dark); }
+.khutbah-speaker { margin: 0; color: var(--text-muted); font-weight: 500; }
+.khutbah-speaker i { color: var(--primary-green); margin-right: .35rem; }
+.khutbah-excerpt { color: var(--text-main); }
+.khutbah-excerpt p { margin: .25rem 0 1rem; }
+.khutbah-feature-body .btn { align-self: flex-start; }
+
+.khutbah-section-title { font-family: var(--font-heading); font-size: 1.5rem; color: var(--deep-blue); margin: 0 0 1.5rem; }
+.khutbah-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+.khutbah-card { background: var(--white); border: 1px solid var(--border-color); border-radius: 18px; overflow: hidden; box-shadow: var(--glass-shadow); transition: transform var(--trans-fast), box-shadow var(--trans-fast); }
+.khutbah-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(12, 31, 46, .1); }
+.khutbah-card-media { display: block; }
+.khutbah-card-media img { width: 100%; height: 220px; object-fit: cover; object-position: center 25%; display: block; aspect-ratio: auto; }
+.khutbah-card-body { padding: 1.25rem 1.4rem 1.5rem; display: flex; flex-direction: column; gap: .35rem; }
+.khutbah-card h3 { font-family: var(--font-heading); font-size: 1.15rem; line-height: 1.3; margin: 0; }
+.khutbah-empty { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
+.khutbah-empty i { font-size: 3rem; color: var(--primary-green); margin-bottom: 1rem; }
+
+@media (max-width: 820px) {
+    .khutbah-archive .khutbah-feature { grid-template-columns: 1fr; }
+    .khutbah-feature-media img { min-height: 0; height: 360px; }
+}
+
+/* Article layout inside a reflection post */
+.emc-khutbah { max-width: 780px; margin: 0 auto; color: var(--text-main); font-size: 1.05rem; line-height: 1.8; }
+.emc-khutbah img { margin: 0; border-radius: 0; }
+.emc-khutbah h2 { font-family: var(--font-heading); color: var(--deep-blue); font-size: clamp(1.35rem, 2.5vw, 1.65rem); margin: 2.75rem 0 1rem; line-height: 1.3; }
+.emc-khutbah p { margin: 0 0 1.1rem; }
+
+.emc-khutbah-speaker { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem 1.5rem; background: linear-gradient(135deg, var(--deep-blue) 0%, var(--primary-dark) 100%); color: var(--white); border-radius: 20px; margin-bottom: 2rem; }
+.emc-khutbah .emc-khutbah-speaker img { width: 96px; height: 96px; min-width: 96px; aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 3px solid rgba(255, 255, 255, .85); flex-shrink: 0; }
+.emc-khutbah-speaker .label { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-gold-light); font-weight: 700; }
+.emc-khutbah-speaker .name { display: block; font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; line-height: 1.25; margin: .15rem 0 .3rem; }
+.emc-khutbah-speaker .details { display: block; font-size: .92rem; opacity: .88; line-height: 1.5; }
+
+.emc-khutbah-brief { background: var(--light-bg); border-left: 4px solid var(--primary-green); border-radius: 0 16px 16px 0; padding: 1.25rem 1.5rem; font-size: 1.12rem; color: var(--deep-blue); margin-bottom: 1.5rem; }
+.emc-khutbah-brief p:last-child { margin-bottom: 0; }
+
+.emc-khutbah-ayah, .emc-khutbah-hadith { border-radius: 16px; padding: 1.4rem 1.6rem; margin: 1.5rem 0; }
+.emc-khutbah-ayah { background: rgba(42, 172, 160, .08); border: 1px solid rgba(42, 172, 160, .25); text-align: center; }
+.emc-khutbah-ayah .arabic { font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif; font-size: 1.6rem; line-height: 2.1; color: var(--deep-blue); margin-bottom: .6rem; }
+.emc-khutbah-hadith { background: rgba(196, 149, 106, .1); border: 1px solid rgba(196, 149, 106, .35); }
+.emc-khutbah-ayah .translation, .emc-khutbah-hadith .translation { font-style: italic; color: var(--deep-blue); margin-bottom: .5rem; }
+.emc-khutbah-ayah .ref, .emc-khutbah-hadith .ref { display: block; font-size: .85rem; font-weight: 600; color: var(--primary-dark); font-style: normal; }
+.emc-khutbah-hadith .ref { color: #8a6236; }
+
+.emc-khutbah-lessons { background: var(--white); border: 1px solid var(--border-color); border-radius: 20px; padding: 1.5rem 1.75rem; box-shadow: var(--glass-shadow); margin: 1.5rem 0 2rem; }
+.emc-khutbah-lessons ol { list-style: none; counter-reset: lesson; margin: 0; padding: 0; }
+.emc-khutbah-lessons li { counter-increment: lesson; position: relative; padding: .7rem 0 .7rem 3rem; border-bottom: 1px solid var(--border-color); }
+.emc-khutbah-lessons li:last-child { border-bottom: 0; }
+.emc-khutbah-lessons li::before { content: counter(lesson); position: absolute; left: 0; top: .7rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--primary-green); color: var(--white); font-weight: 700; font-size: .9rem; display: flex; align-items: center; justify-content: center; }
+.emc-khutbah-lessons strong { color: var(--deep-blue); }
+
+.emc-khutbah-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.emc-khutbah-gallery figure { margin: 0; }
+.emc-khutbah .emc-khutbah-gallery img { width: 100%; height: auto; max-height: 420px; object-fit: cover; border-radius: 16px; display: block; box-shadow: 0 8px 24px rgba(12, 31, 46, .1); }
+.emc-khutbah-gallery figcaption { font-size: .85rem; color: var(--text-muted); margin-top: .5rem; text-align: center; }
+
+.emc-khutbah-closing { background: linear-gradient(135deg, var(--deep-blue) 0%, var(--primary-dark) 100%); color: var(--white); text-align: center; border-radius: 20px; padding: 1.5rem; font-weight: 600; margin-top: 2rem; }
+.emc-khutbah-more { text-align: center; margin-top: 1.5rem; }
+
+@media (max-width: 600px) {
+    .emc-khutbah-speaker { flex-direction: column; text-align: center; }
+    .emc-khutbah-ayah .arabic { font-size: 1.35rem; }
+}
