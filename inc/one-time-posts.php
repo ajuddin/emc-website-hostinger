@@ -826,3 +826,25 @@ function emc_apply_one_time_menu_moves() {
 	}
 }
 add_action( 'init', 'emc_apply_one_time_menu_moves', 98 );
+
+/**
+ * One-time: take down the Dairy Farm Cottage Jumu'ah venue notice now, rather than
+ * waiting for its end date. Only clears the notice while it is still that one, so a
+ * newer notice set in WordPress is never touched.
+ */
+function emc_one_time_clear_jumuah_venue_notice() {
+	if ( wp_installing() || get_option( 'emc_one_time_notice_cleared_jumuah_venue' ) ) {
+		return;
+	}
+	$values = get_option( 'emc_site_content_values', array() );
+	$title  = is_array( $values ) ? (string) ( $values['emc_site_notice_title'] ?? '' ) : '';
+	if ( false !== stripos( $title, 'venue change' ) && false !== stripos( $title, 'Jumu' ) ) {
+		foreach ( array( 'emc_site_notice_title', 'emc_site_notice_text', 'emc_site_notice_link', 'emc_site_notice_link_label', 'emc_site_notice_start', 'emc_site_notice_end' ) as $key ) {
+			$values[ $key ] = '';
+		}
+		update_option( 'emc_site_content_values', $values );
+		do_action( 'litespeed_purge_all' );
+	}
+	update_option( 'emc_one_time_notice_cleared_jumuah_venue', 1, 'no' );
+}
+add_action( 'init', 'emc_one_time_clear_jumuah_venue_notice', 97 );
