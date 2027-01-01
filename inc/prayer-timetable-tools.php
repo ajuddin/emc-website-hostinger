@@ -496,3 +496,70 @@ function emc_handle_prayer_masjidbox_export() {
 	exit;
 }
 add_action( 'admin_post_emc_prayer_masjidbox_export', 'emc_handle_prayer_masjidbox_export' );
+
+/**
+ * One-time timetable fixes. The new year was filled in by copying last year's
+ * dates, which brought back old iqamah times; each fix here sets one prayer's
+ * iqamah over a date range and saves through the normal import path, so it
+ * appears in the admin history and can be undone there.
+ *
+ * @return array[]
+ */
+function emc_prayer_one_time_fixes() {
+	return array(
+		array(
+			'key'    => 'isha_2000_jan_mar_2027',
+			'prayer' => 'isha',
+			'time'   => '20:00',
+			'from'   => '01/01/2027',
+			'to'     => '15/03/2027',
+		),
+	);
+}
+
+/**
+ * Apply each pending timetable fix once.
+ */
+function emc_prayer_apply_one_time_fixes() {
+	if ( wp_installing() || ! function_exists( 'emc_prayer_load_active_data' ) ) {
+		return;
+	}
+	$timezone = emc_site_timezone();
+	foreach ( emc_prayer_one_time_fixes() as $fix ) {
+		$done_key = 'emc_prayer_fix_' . $fix['key'];
+		if ( get_option( $done_key ) || ! add_option( $done_key . '_lock', time(), '', 'no' ) ) {
+			continue;
+		}
+		$from = DateTimeImmutable::createFromFormat( '!d/m/Y', $fix['from'], $timezone );
+		$to   = DateTimeImmutable::createFromFormat( '!d/m/Y', $fix['to'], $timezone );
+		$data = emc_prayer_load_active_data();
+		if ( ! $data || ! $from || ! $to ) {
+			delete_option( $done_key . '_lock' );
+			continue;
+		}
+
+		$changed = 0;
+		foreach ( $data as $position => $entry ) {
+			$date = DateTimeImmutable::createFromFormat( '!d/m/Y', $entry['date'], $timezone );
+			if ( ! $date || $date < $from || $date > $to ) {
+				continue;
+			}
+			if ( ( $entry['iqamah'][ $fix['prayer'] ] ?? '' ) !== $fix['time'] ) {
+				$data[ $position ]['iqamah'][ $fix['prayer'] ] = $fix['time'];
+				$changed++;
+			}
+		}
+
+		if ( $changed ) {
+			$saved = emc_save_prayer_timetable_data( $data, sprintf( 'Fix %s iqamah %s, %s to %s', $fix['prayer'], $fix['time'], $fix['from'], $fix['to'] ) );
+			if ( is_wp_error( $saved ) ) {
+				delete_option( $done_key . '_lock' );
+				continue;
+			}
+			do_action( 'litespeed_purge_all' );
+		}
+		update_option( $done_key, $changed, 'no' );
+		delete_option( $done_key . '_lock' );
+	}
+}
+add_action( 'init', 'emc_prayer_apply_one_time_fixes', 20 );
