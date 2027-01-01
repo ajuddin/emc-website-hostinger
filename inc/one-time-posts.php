@@ -28,6 +28,29 @@ function emc_one_time_posts() {
 			'photo'    => 'first-jumuah-2026-1.jpg',
 			'photo_alt' => 'Worshippers listening to the khutbah at the first Jumu’ah held at Essex Muslim Centre, Dairy Farm Cottage, Chelmsford, on 25 December 2026.',
 		),
+		array(
+			'key'                  => 'khutbah_2027_01_01',
+			'dir'                  => 'khutbah-2027-01-01',
+			'title'                => 'Taqwa, the Hijri Calendar and Our Bond with al-Aqsa',
+			'slug'                 => 'khutbah-1-january-2027',
+			'category'             => 'khutbah-reflections',
+			'category_name'        => 'Khutbah Reflections',
+			'category_description' => 'The message of each Jumu’ah khutbah at Essex Muslim Centre, with the Qur’an and hadith it drew on and the key lessons to take home.',
+			'date'                 => '2027-01-01 14:30:00',
+			'excerpt'              => 'Sheikh Mahmud Al Madani on walking through life with taqwa, reconnecting with the Islamic calendar Allah set by the moon, sharing Islam with wisdom, and keeping our bond with al-Masjid al-Aqsa.',
+			'photo'                => 'sheikh-mahmud-al-madani.jpg',
+			'photo_alt'            => 'Sheikh Mahmud Al Madani at Essex Muslim Centre.',
+			'images'               => array(
+				'HALL_URL' => array(
+					'file' => 'khutbah-2027-01-01-hall.jpg',
+					'alt'  => 'Sheikh Mahmud Al Madani delivering the Jumu’ah khutbah at Essex Muslim Centre on 1 January 2027.',
+				),
+			),
+			'meta'                 => array(
+				'emc_khateeb'       => 'Sheikh Mahmud Al Madani',
+				'emc_khutbah_theme' => 'Taqwa, the Hijri calendar and al-Aqsa',
+			),
+		),
 	);
 }
 
@@ -146,6 +169,26 @@ function emc_publish_one_time_posts() {
 		}
 		$content = str_replace( '{{PHOTO_URL}}', esc_url( wp_get_attachment_url( $photo_id ) ), $content );
 
+		// Further photos, each replacing its own {{PLACEHOLDER}} in the article.
+		$extra_ids = array();
+		$missing   = false;
+		foreach ( isset( $item['images'] ) ? $item['images'] : array() as $placeholder => $image ) {
+			$image_id = emc_one_time_import_image( $base . $image['file'], $image['alt'] );
+			if ( ! $image_id ) {
+				$missing = true;
+				break;
+			}
+			$extra_ids[] = $image_id;
+			$content     = str_replace( '{{' . $placeholder . '}}', esc_url( wp_get_attachment_url( $image_id ) ), $content );
+		}
+		if ( $missing ) {
+			delete_option( $lock_key );
+			continue;
+		}
+
+		if ( ! empty( $item['category_name'] ) ) {
+			emc_one_time_ensure_category( $item['category'], $item['category_name'], isset( $item['category_description'] ) ? $item['category_description'] : '' );
+		}
 		$category = get_category_by_slug( $item['category'] );
 
 		// The article uses inline styles like the earlier news posts; save it unfiltered.
@@ -160,6 +203,8 @@ function emc_publish_one_time_posts() {
 				'post_excerpt'  => $item['excerpt'],
 				'post_author'   => emc_one_time_post_author(),
 				'post_category' => $category ? array( (int) $category->term_id ) : array(),
+				'post_date'     => isset( $item['date'] ) ? $item['date'] : '',
+				'meta_input'    => isset( $item['meta'] ) ? $item['meta'] : array(),
 			),
 			true
 		);
@@ -171,12 +216,14 @@ function emc_publish_one_time_posts() {
 		}
 
 		set_post_thumbnail( $post_id, $photo_id );
-		wp_update_post(
-			array(
-				'ID'          => $photo_id,
-				'post_parent' => $post_id,
-			)
-		);
+		foreach ( array_merge( array( $photo_id ), $extra_ids ) as $attachment_id ) {
+			wp_update_post(
+				array(
+					'ID'          => $attachment_id,
+					'post_parent' => $post_id,
+				)
+			);
+		}
 
 		update_option( $done_key, (int) $post_id, 'no' );
 		delete_option( $lock_key );
@@ -320,3 +367,122 @@ function emc_apply_one_time_post_updates() {
 	}
 }
 add_action( 'init', 'emc_apply_one_time_post_updates', 100 );
+
+/**
+ * Create a category if it does not exist yet.
+ *
+ * @param string $slug        Category slug.
+ * @param string $name        Category name.
+ * @param string $description Category description.
+ */
+function emc_one_time_ensure_category( $slug, $name, $description = '' ) {
+	if ( get_category_by_slug( $slug ) ) {
+		return;
+	}
+	require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
+	wp_insert_term(
+		$name,
+		'category',
+		array(
+			'slug'        => $slug,
+			'description' => $description,
+		)
+	);
+}
+
+/**
+ * Menu links to add once to the assigned header menus.
+ * 'after' names the label of the existing top-level item to place it after.
+ *
+ * @return array[]
+ */
+function emc_one_time_menu_items() {
+	return array(
+		array(
+			'key'           => 'khutbah_reflections',
+			'label'         => 'Khutbah Reflections',
+			'category'      => 'khutbah-reflections',
+			'category_name' => 'Khutbah Reflections',
+			'category_desc' => 'The message of each Jumu’ah khutbah at Essex Muslim Centre, with the Qur’an and hadith it drew on and the key lessons to take home.',
+			'after'         => 'Events',
+			'locations'     => array( 'primary', 'mobile' ),
+		),
+	);
+}
+
+/**
+ * Add each pending menu link once. Removing it later in Appearance > Menus is respected.
+ */
+function emc_apply_one_time_menu_items() {
+	if ( wp_installing() ) {
+		return;
+	}
+	foreach ( emc_one_time_menu_items() as $item ) {
+		$done_key = 'emc_one_time_menu_' . $item['key'];
+		if ( get_option( $done_key ) || ! add_option( $done_key . '_lock', time(), '', 'no' ) ) {
+			continue;
+		}
+
+		emc_one_time_ensure_category( $item['category'], $item['category_name'], $item['category_desc'] );
+		$category = get_category_by_slug( $item['category'] );
+		if ( ! $category ) {
+			delete_option( $done_key . '_lock' );
+			continue;
+		}
+
+		$locations = get_nav_menu_locations();
+		$menus     = array();
+		foreach ( $item['locations'] as $location ) {
+			if ( ! empty( $locations[ $location ] ) ) {
+				$menus[ (int) $locations[ $location ] ] = true;
+			}
+		}
+
+		foreach ( array_keys( $menus ) as $menu_id ) {
+			$items  = wp_get_nav_menu_items( $menu_id );
+			$exists = false;
+			$after  = null;
+			foreach ( $items ? $items : array() as $menu_item ) {
+				if ( 'taxonomy' === $menu_item->type && (int) $menu_item->object_id === (int) $category->term_id ) {
+					$exists = true;
+				}
+				if ( 0 === (int) $menu_item->menu_item_parent && 0 === strcasecmp( trim( $menu_item->title ), $item['after'] ) ) {
+					$after = $menu_item;
+				}
+			}
+			if ( $exists ) {
+				continue;
+			}
+
+			// Make room straight after the chosen item, then insert.
+			$position = $after ? (int) $after->menu_order + 1 : count( (array) $items ) + 1;
+			foreach ( $items ? $items : array() as $menu_item ) {
+				if ( (int) $menu_item->menu_order >= $position ) {
+					wp_update_post(
+						array(
+							'ID'         => $menu_item->ID,
+							'menu_order' => (int) $menu_item->menu_order + 1,
+						)
+					);
+				}
+			}
+			wp_update_nav_menu_item(
+				$menu_id,
+				0,
+				array(
+					'menu-item-title'     => $item['label'],
+					'menu-item-object'    => 'category',
+					'menu-item-object-id' => (int) $category->term_id,
+					'menu-item-type'      => 'taxonomy',
+					'menu-item-status'    => 'publish',
+					'menu-item-position'  => $position,
+				)
+			);
+		}
+
+		update_option( $done_key, 1, 'no' );
+		delete_option( $done_key . '_lock' );
+		do_action( 'litespeed_purge_all' );
+	}
+}
+add_action( 'init', 'emc_apply_one_time_menu_items', 98 );

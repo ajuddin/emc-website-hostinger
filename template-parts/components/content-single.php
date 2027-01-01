@@ -62,7 +62,8 @@ $show_author  = (bool) emc_option( 'emc_blog_show_author_bio', 1 );
 
                 <div class="single-content">
 
-                    <?php if ( has_post_thumbnail() ) : ?>
+                    <?php /* Khutbah reflections show the khateeb's photo in their speaker card instead. */ ?>
+                    <?php if ( has_post_thumbnail() && ! has_category( 'khutbah-reflections' ) ) : ?>
                     <figure class="single-featured-media">
                         <?php the_post_thumbnail( 'large', array(
                             'class'         => 'single-featured-image',
