@@ -111,6 +111,43 @@ function emc_one_time_post_author() {
 }
 
 /**
+ * Add an audio file to the media library, attached to a post.
+ *
+ * @param string $path    Absolute path to the file in the theme.
+ * @param int    $post_id Post to attach it to.
+ * @param string $title   Media library title.
+ * @return int Attachment ID, or 0 on failure.
+ */
+function emc_one_time_import_audio( $path, $post_id, $title ) {
+	if ( ! file_exists( $path ) ) {
+		return 0;
+	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+
+	$tmp = wp_tempnam( basename( $path ) );
+	if ( ! $tmp || ! copy( $path, $tmp ) ) {
+		return 0;
+	}
+	$id = media_handle_sideload(
+		array(
+			'name'     => basename( $path ),
+			'tmp_name' => $tmp,
+		),
+		(int) $post_id,
+		$title
+	);
+	if ( is_wp_error( $id ) ) {
+		if ( file_exists( $tmp ) ) {
+			wp_delete_file( $tmp );
+		}
+		return 0;
+	}
+	return (int) $id;
+}
+
+/**
  * Import a theme image into the media library.
  *
  * @param string $path Absolute file path inside the theme.
@@ -239,6 +276,13 @@ function emc_publish_one_time_posts() {
 		}
 
 		set_post_thumbnail( $post_id, $photo_id );
+		// Optional khutbah recording ('audio' => file in the post's folder), played in the post banner.
+		if ( ! empty( $item['audio'] ) ) {
+			$audio_id = emc_one_time_import_audio( $base . $item['audio'], $post_id, $item['title'] . ' (recording)' );
+			if ( $audio_id ) {
+				update_post_meta( $post_id, 'emc_khutbah_audio', $audio_id );
+			}
+		}
 		foreach ( array_merge( array( $photo_id ), $extra_ids ) as $attachment_id ) {
 			wp_update_post(
 				array(
@@ -264,6 +308,20 @@ add_action( 'init', 'emc_publish_one_time_posts', 99 );
  */
 function emc_one_time_post_updates() {
 	return array(
+		array(
+			'key'      => 'khutbah_2027_01_01_audio',
+			'post_key' => 'khutbah_2027_01_01',
+			'dir'      => 'khutbah-2027-01-01',
+			'audio'    => 'khutbah-2027-01-01.m4a',
+			'title'    => 'Khutbah recording: Sheikh Mahmood Al Madani, 1 January 2027',
+		),
+		array(
+			'key'      => 'khutbah_2027_01_01_second_audio',
+			'post_key' => 'khutbah_2027_01_01_second',
+			'dir'      => 'khutbah-2027-01-01-second',
+			'audio'    => 'khutbah-2027-01-01-second.m4a',
+			'title'    => 'Khutbah recording: Sheikh Mahmud Hasan Kamal, 1 January 2027',
+		),
 		array(
 			'key'       => 'first_jumuah_2026_gallery',
 			'post_key'  => 'first_jumuah_2026',
@@ -364,6 +422,20 @@ function emc_apply_one_time_post_updates() {
 		$post    = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post ) {
 			continue; // The post is not published yet; try again later.
+		}
+		// Attach the khutbah recording: it plays in the post's banner (see content-single.php).
+		if ( ! empty( $item['audio'] ) ) {
+			if ( ! get_post_meta( $post_id, 'emc_khutbah_audio', true ) && add_option( $done_key . '_lock', time(), '', 'no' ) ) {
+				$audio_id = emc_one_time_import_audio( EMC_DIR . '/assets/content/' . $item['dir'] . '/' . $item['audio'], $post_id, $item['title'] );
+				delete_option( $done_key . '_lock' );
+				if ( ! $audio_id ) {
+					continue; // Try again on a later request.
+				}
+				update_post_meta( $post_id, 'emc_khutbah_audio', $audio_id );
+				do_action( 'litespeed_purge_all' );
+			}
+			update_option( $done_key, 1, 'no' );
+			continue;
 		}
 		// Publish a scheduled post straight away.
 		if ( ! empty( $item['publish_now'] ) ) {
