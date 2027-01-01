@@ -6197,7 +6197,7 @@ img[width][height] {
 .khutbah-card { background: var(--white); border: 1px solid var(--border-color); border-radius: 18px; overflow: hidden; box-shadow: var(--glass-shadow); transition: transform var(--trans-fast), box-shadow var(--trans-fast); }
 .khutbah-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(12, 31, 46, .1); }
 .khutbah-card-media { display: block; }
-.khutbah-card-media img { width: 100%; height: 220px; object-fit: cover; object-position: center 25%; display: block; aspect-ratio: auto; }
+.khutbah-grid .khutbah-card .khutbah-card-media img { width: 100%; height: 220px; object-fit: cover; object-position: center 25%; display: block; aspect-ratio: auto; }
 .khutbah-card-body { padding: 1.25rem 1.4rem 1.5rem; display: flex; flex-direction: column; gap: .35rem; }
 .khutbah-card h3 { font-family: var(--font-heading); font-size: 1.15rem; line-height: 1.3; margin: 0; }
 .khutbah-empty { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
@@ -6240,6 +6240,7 @@ img[width][height] {
 
 .emc-khutbah-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
 .emc-khutbah-gallery figure { margin: 0; }
+.emc-khutbah-gallery > p { display: none; } /* wpautop leaves an empty paragraph that would take a grid column */
 .emc-khutbah .emc-khutbah-gallery img { width: 100%; height: auto; max-height: 420px; object-fit: cover; border-radius: 16px; display: block; box-shadow: 0 8px 24px rgba(12, 31, 46, .1); }
 .emc-khutbah-gallery figcaption { font-size: .85rem; color: var(--text-muted); margin-top: .5rem; text-align: center; }
 
