@@ -51,6 +51,29 @@ function emc_one_time_posts() {
 				'emc_khutbah_theme' => 'Taqwa, the Hijri calendar and al-Aqsa',
 			),
 		),
+		array(
+			'key'                  => 'khutbah_2027_01_01_second',
+			'dir'                  => 'khutbah-2027-01-01-second',
+			'title'                => 'The One Day That Matters: Lessons from al-Isrā’ wal-Miʿrāj',
+			'slug'                 => 'khutbah-1-january-2027-second-jumuah',
+			'category'             => 'khutbah-reflections',
+			'category_name'        => 'Khutbah Reflections',
+			'category_description' => 'The message of each Jumu’ah khutbah at Essex Muslim Centre, with the Qur’an and hadith it drew on and the key lessons to take home.',
+			'date'                 => '2027-01-01 14:08:00',
+			'excerpt'              => 'Sheikh Mahmud Hasan Kamal on the Day when neither wealth nor children will help us, and what the Prophet ﷺ was shown on the Night Journey about backbiting, interest, prayer and serving the deen.',
+			'photo'                => 'sheikh-mahmud-hasan-kamal.jpg',
+			'photo_alt'            => 'Sheikh Mahmud Hasan Kamal at Essex Muslim Centre.',
+			'images'               => array(
+				'HALL_URL' => array(
+					'file' => 'khutbah-2027-01-01-second-hall.jpg',
+					'alt'  => 'Sheikh Mahmud Hasan Kamal delivering the second Jumu’ah khutbah at Essex Muslim Centre on 1 January 2027.',
+				),
+			),
+			'meta'                 => array(
+				'emc_khateeb'       => 'Sheikh Mahmud Hasan Kamal',
+				'emc_khutbah_theme' => 'The Day of Judgment and lessons from al-Isra wal-Miraj',
+			),
+		),
 	);
 }
 
@@ -255,6 +278,15 @@ function emc_one_time_post_updates() {
 			'post_key'    => 'khutbah_2027_01_01',
 			'marker'      => '',
 			'publish_now' => true,
+		),
+		array(
+			'key'      => 'khutbah_2027_01_01_first_label',
+			'post_key' => 'khutbah_2027_01_01',
+			'marker'   => 'First Jumu&#8217;ah (12:30pm)',
+			'replace'  => array(
+				'Jumu&#8217;ah khutbah &middot; Friday 1 January 2027' => 'First Jumu&#8217;ah (12:30pm) &middot; Friday 1 January 2027',
+				'<p class="emc-khutbah-more">' => '<p>Also from this Friday: <a href="/2027/01/01/khutbah-1-january-2027-second-jumuah/">Sheikh Mahmud Hasan Kamal on the one day that matters, with lessons from al-Isrā&#8217; wal-Miʿrāj</a> (second Jumu&#8217;ah).</p>' . "\n\n  " . '<p class="emc-khutbah-more">',
+			),
 		),
 		array(
 			'key'      => 'first_jumuah_2026_wording_guaranteed',
