@@ -31,13 +31,13 @@ function emc_one_time_posts() {
 		array(
 			'key'                  => 'khutbah_2027_01_01',
 			'dir'                  => 'khutbah-2027-01-01',
-			'title'                => 'Taqwa, the Hijri Calendar and Our Bond with al-Aqsa',
+			'title'                => 'Taqwa, the Hijri Calendar and Our Bond with Al-Aqsa',
 			'slug'                 => 'khutbah-1-january-2027',
 			'category'             => 'khutbah-reflections',
 			'category_name'        => 'Khutbah Reflections',
 			'category_description' => 'The message of each Jumu’ah khutbah at Essex Muslim Centre, with the Qur’an and hadith it drew on and the key lessons to take home.',
 			'date'                 => '2027-01-01 14:30:00',
-			'excerpt'              => 'Sheikh Mahmood Al Madani on walking through life with taqwa, reconnecting with the Islamic calendar Allah set by the moon, sharing Islam with wisdom, and keeping our bond with al-Masjid al-Aqsa.',
+			'excerpt'              => 'Sheikh Mahmood Al Madani on walking through life with taqwa, reconnecting with the Islamic calendar Allah set by the moon, sharing Islam with wisdom, and keeping our bond with al-Masjid Al-Aqsa.',
 			'photo'                => 'sheikh-mahmud-al-madani.jpg',
 			'photo_alt'            => 'Sheikh Mahmood Al Madani at Essex Muslim Centre.',
 			'images'               => array(
@@ -48,13 +48,13 @@ function emc_one_time_posts() {
 			),
 			'meta'                 => array(
 				'emc_khateeb'       => 'Sheikh Mahmood Al Madani',
-				'emc_khutbah_theme' => 'Taqwa, the Hijri calendar and al-Aqsa',
+				'emc_khutbah_theme' => 'Taqwa, the Hijri calendar and Al-Aqsa',
 			),
 		),
 		array(
 			'key'                  => 'khutbah_2027_01_01_second',
 			'dir'                  => 'khutbah-2027-01-01-second',
-			'title'                => 'The One Day That Matters: Lessons from al-Isrā’ wal-Miʿrāj',
+			'title'                => 'The One Day That Matters: Lessons from Al-Isrā’ wal-Miʿrāj',
 			'slug'                 => 'khutbah-1-january-2027-second-jumuah',
 			'category'             => 'khutbah-reflections',
 			'category_name'        => 'Khutbah Reflections',
@@ -71,7 +71,7 @@ function emc_one_time_posts() {
 			),
 			'meta'                 => array(
 				'emc_khateeb'       => 'Sheikh Mahmud Hasan Kamal',
-				'emc_khutbah_theme' => 'The Day of Judgment and lessons from al-Isra wal-Miraj',
+				'emc_khutbah_theme' => 'The Day of Judgment and lessons from Al-Isra wal-Miraj',
 			),
 		),
 	);
@@ -309,6 +309,18 @@ add_action( 'init', 'emc_publish_one_time_posts', 99 );
 function emc_one_time_post_updates() {
 	return array(
 		array(
+			'key'       => 'khutbah_2027_01_01_capital_al',
+			'post_key'  => 'khutbah_2027_01_01',
+			// Capital "Al" in Al-Aqsa and Al-Isra: title, excerpt, content and theme meta.
+			'regex_all' => array( '/(?<![A-Za-z])al-(Aq[sṣ][aā]|Isr[aā])/u' => 'Al-$1' ),
+		),
+		array(
+			'key'       => 'khutbah_2027_01_01_second_capital_al',
+			'post_key'  => 'khutbah_2027_01_01_second',
+			// Capital "Al" in Al-Aqsa and Al-Isra: title, excerpt, content and theme meta.
+			'regex_all' => array( '/(?<![A-Za-z])al-(Aq[sṣ][aā]|Isr[aā])/u' => 'Al-$1' ),
+		),
+		array(
 			'key'      => 'khutbah_2027_01_01_audio',
 			'post_key' => 'khutbah_2027_01_01',
 			'dir'      => 'khutbah-2027-01-01',
@@ -422,6 +434,39 @@ function emc_apply_one_time_post_updates() {
 		$post    = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post ) {
 			continue; // The post is not published yet; try again later.
+		}
+		// Pattern replacement everywhere the post shows text: title, excerpt, content, theme meta.
+		if ( ! empty( $item['regex_all'] ) ) {
+			$fields = array(
+				'post_title'   => $post->post_title,
+				'post_excerpt' => $post->post_excerpt,
+				'post_content' => $post->post_content,
+			);
+			$update = array();
+			foreach ( $fields as $field => $value ) {
+				$new = $value;
+				foreach ( $item['regex_all'] as $pattern => $replacement ) {
+					$new = (string) preg_replace( $pattern, $replacement, $new );
+				}
+				if ( $new !== $value ) {
+					$update[ $field ] = $new;
+				}
+			}
+			if ( $update ) {
+				kses_remove_filters();
+				wp_update_post( array_merge( array( 'ID' => $post_id ), $update ) );
+				kses_init();
+			}
+			$theme = (string) get_post_meta( $post_id, 'emc_khutbah_theme', true );
+			if ( '' !== $theme ) {
+				foreach ( $item['regex_all'] as $pattern => $replacement ) {
+					$theme = (string) preg_replace( $pattern, $replacement, $theme );
+				}
+				update_post_meta( $post_id, 'emc_khutbah_theme', $theme );
+			}
+			do_action( 'litespeed_purge_all' );
+			update_option( $done_key, 1, 'no' );
+			continue;
 		}
 		// Attach the khutbah recording: it plays in the post's banner (see content-single.php).
 		if ( ! empty( $item['audio'] ) ) {
