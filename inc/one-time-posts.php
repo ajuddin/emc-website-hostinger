@@ -280,6 +280,24 @@ function emc_one_time_post_updates() {
 			'publish_now' => true,
 		),
 		array(
+			'key'           => 'khutbah_2027_01_01_headshot',
+			'post_key'      => 'khutbah_2027_01_01',
+			'marker'        => '-headshot.jpg',
+			// Speaker card: a square face crop reads better in the small circle than the full-length photo.
+			'replace_regex' => array(
+				'#<img src="[^"]*" width="96" height="96" alt="Sheikh Mahmud Al Madani">#' => '<img src="/wp-content/themes/emc-theme/assets/content/khutbah-2027-01-01/sheikh-mahmud-al-madani-headshot.jpg" width="96" height="96" alt="Sheikh Mahmud Al Madani">',
+			),
+		),
+		array(
+			'key'           => 'khutbah_2027_01_01_second_headshot',
+			'post_key'      => 'khutbah_2027_01_01_second',
+			'marker'        => '-headshot.jpg',
+			// Speaker card: a square face crop reads better in the small circle than the full-length photo.
+			'replace_regex' => array(
+				'#<img src="[^"]*" width="96" height="96" alt="Sheikh Mahmud Hasan Kamal">#' => '<img src="/wp-content/themes/emc-theme/assets/content/khutbah-2027-01-01-second/sheikh-mahmud-hasan-kamal-headshot.jpg" width="96" height="96" alt="Sheikh Mahmud Hasan Kamal">',
+			),
+		),
+		array(
 			'key'      => 'khutbah_2027_01_01_first_label',
 			'post_key' => 'khutbah_2027_01_01',
 			'marker'   => 'First Jumu&#8217;ah (12:30pm)',
@@ -345,8 +363,16 @@ function emc_apply_one_time_post_updates() {
 		}
 
 		// Wording change: swap text in place.
-		if ( ! empty( $item['replace'] ) ) {
-			$content = str_replace( array_keys( $item['replace'] ), array_values( $item['replace'] ), $post->post_content );
+		if ( ! empty( $item['replace'] ) || ! empty( $item['replace_regex'] ) ) {
+			$content = $post->post_content;
+			if ( ! empty( $item['replace'] ) ) {
+				$content = str_replace( array_keys( $item['replace'] ), array_values( $item['replace'] ), $content );
+			}
+			if ( ! empty( $item['replace_regex'] ) ) {
+				foreach ( $item['replace_regex'] as $pattern => $replacement ) {
+					$content = (string) preg_replace( $pattern, $replacement, $content, 1 );
+				}
+			}
 			if ( $content !== $post->post_content ) {
 				kses_remove_filters();
 				$result = wp_update_post(
