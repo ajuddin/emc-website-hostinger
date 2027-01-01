@@ -51,6 +51,31 @@ $show_author  = (bool) emc_option( 'emc_blog_show_author_bio', 1 );
                     </span>
                     <?php endif; ?>
                 </div>
+
+                <?php
+                // Khutbah recording: listen right from the banner.
+                $audio_id  = (int) get_post_meta( get_the_ID(), 'emc_khutbah_audio', true );
+                $audio_url = $audio_id ? wp_get_attachment_url( $audio_id ) : '';
+                if ( $audio_url ) :
+                    $audio_meta = wp_get_attachment_metadata( $audio_id );
+                    $audio_len  = is_array( $audio_meta ) && ! empty( $audio_meta['length_formatted'] ) ? $audio_meta['length_formatted'] : '';
+                    $khateeb    = (string) get_post_meta( get_the_ID(), 'emc_khateeb', true );
+                ?>
+                <div class="post-hero-audio">
+                    <div class="post-hero-audio-label">
+                        <span class="post-hero-audio-icon" aria-hidden="true"><i class="fas fa-headphones"></i></span>
+                        <span>
+                            <strong><?php esc_html_e( 'Listen to the khutbah', 'emc-theme' ); ?></strong>
+                            <small><?php echo esc_html( implode( ' · ', array_filter( array( $khateeb, $audio_len ? sprintf( /* translators: %s: duration */ __( '%s min', 'emc-theme' ), $audio_len ) : '' ) ) ) ); ?></small>
+                        </span>
+                    </div>
+                    <audio controls preload="metadata" controlslist="nodownload" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: post title */ __( 'Khutbah recording: %s', 'emc-theme' ), get_the_title() ) ); ?>">
+                        <?php /* No type attribute: WordPress labels .m4a as audio/mpeg, which can mislead some browsers; they detect the format themselves. */ ?>
+                        <source src="<?php echo esc_url( $audio_url ); ?>">
+                        <a href="<?php echo esc_url( $audio_url ); ?>"><?php esc_html_e( 'Listen to the recording', 'emc-theme' ); ?></a>
+                    </audio>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
     </section>
