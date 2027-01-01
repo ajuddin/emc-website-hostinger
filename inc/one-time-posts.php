@@ -37,17 +37,17 @@ function emc_one_time_posts() {
 			'category_name'        => 'Khutbah Reflections',
 			'category_description' => 'The message of each Jumu’ah khutbah at Essex Muslim Centre, with the Qur’an and hadith it drew on and the key lessons to take home.',
 			'date'                 => '2027-01-01 14:30:00',
-			'excerpt'              => 'Sheikh Mahmud Al Madani on walking through life with taqwa, reconnecting with the Islamic calendar Allah set by the moon, sharing Islam with wisdom, and keeping our bond with al-Masjid al-Aqsa.',
+			'excerpt'              => 'Sheikh Mahmood Al Madani on walking through life with taqwa, reconnecting with the Islamic calendar Allah set by the moon, sharing Islam with wisdom, and keeping our bond with al-Masjid al-Aqsa.',
 			'photo'                => 'sheikh-mahmud-al-madani.jpg',
-			'photo_alt'            => 'Sheikh Mahmud Al Madani at Essex Muslim Centre.',
+			'photo_alt'            => 'Sheikh Mahmood Al Madani at Essex Muslim Centre.',
 			'images'               => array(
 				'HALL_URL' => array(
 					'file' => 'khutbah-2027-01-01-hall.jpg',
-					'alt'  => 'Sheikh Mahmud Al Madani delivering the Jumu’ah khutbah at Essex Muslim Centre on 1 January 2027.',
+					'alt'  => 'Sheikh Mahmood Al Madani delivering the Jumu’ah khutbah at Essex Muslim Centre on 1 January 2027.',
 				),
 			),
 			'meta'                 => array(
-				'emc_khateeb'       => 'Sheikh Mahmud Al Madani',
+				'emc_khateeb'       => 'Sheikh Mahmood Al Madani',
 				'emc_khutbah_theme' => 'Taqwa, the Hijri calendar and al-Aqsa',
 			),
 		),
@@ -307,6 +307,19 @@ function emc_one_time_post_updates() {
 			),
 		),
 		array(
+			'key'            => 'khutbah_2027_01_01_spelling_mahmood',
+			'post_key'       => 'khutbah_2027_01_01',
+			'marker'         => 'Mahmood Al Madani',
+			'replace'        => array( 'Mahmud Al Madani' => 'Mahmood Al Madani' ),
+			'text_elsewhere' => array( 'Mahmud Al Madani' => 'Mahmood Al Madani' ), // Excerpt, khateeb meta and photo alt text.
+		),
+		array(
+			'key'      => 'khutbah_2027_01_01_second_spelling_mahmood',
+			'post_key' => 'khutbah_2027_01_01_second',
+			'marker'   => 'Mahmood Al Madani',
+			'replace'  => array( 'Mahmud Al Madani' => 'Mahmood Al Madani' ),
+		),
+		array(
 			'key'      => 'khutbah_2027_01_01_first_label',
 			'post_key' => 'khutbah_2027_01_01',
 			'marker'   => 'First Jumu&#8217;ah (12:30pm)',
@@ -381,6 +394,27 @@ function emc_apply_one_time_post_updates() {
 				foreach ( $item['replace_regex'] as $pattern => $replacement ) {
 					$content = (string) preg_replace( $pattern, $replacement, $content, 1 );
 				}
+			}
+			// Same text swap in the excerpt, the khateeb meta and the post's photo alt text.
+			if ( ! empty( $item['text_elsewhere'] ) ) {
+				$from    = array_keys( $item['text_elsewhere'] );
+				$to      = array_values( $item['text_elsewhere'] );
+				$excerpt = str_replace( $from, $to, $post->post_excerpt );
+				if ( $excerpt !== $post->post_excerpt ) {
+					wp_update_post( array( 'ID' => $post_id, 'post_excerpt' => $excerpt ) );
+				}
+				$khateeb = (string) get_post_meta( $post_id, 'emc_khateeb', true );
+				if ( '' !== $khateeb ) {
+					update_post_meta( $post_id, 'emc_khateeb', str_replace( $from, $to, $khateeb ) );
+				}
+				$attachments = get_posts( array( 'post_type' => 'attachment', 'post_parent' => $post_id, 'posts_per_page' => 20, 'fields' => 'ids' ) );
+				foreach ( array_unique( array_merge( $attachments, array( (int) get_post_thumbnail_id( $post_id ) ) ) ) as $attachment_id ) {
+					$alt = $attachment_id ? (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) : '';
+					if ( '' !== $alt ) {
+						update_post_meta( $attachment_id, '_wp_attachment_image_alt', str_replace( $from, $to, $alt ) );
+					}
+				}
+				do_action( 'litespeed_purge_all' );
 			}
 			if ( $content !== $post->post_content ) {
 				kses_remove_filters();
